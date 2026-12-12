@@ -1,4 +1,4 @@
-﻿@model IEnumerable<NPO_Workflow.ViewModels.Technologies.TechnologyViewModel>
+@model IEnumerable<NPO_Workflow.ViewModels.Technologies.TechnologyViewModel>
 
 <div class="d-flex justify-content-between align-items-center mt-3 mb-3" id="crud-container" data-controller="@ViewContext.RouteData.Values["controller"]?.ToString()">
     <form method="get" action="@Url.Action("Index", "Technologies")">
@@ -11,7 +11,14 @@
     </form>
     <h1 class="display-6">Технологии</h1>
     <div class="d-flex gap-2">
-        <button type="button" class="btn btn-primary" id="btn-crud-create"><i class="bi-database-add"></i> Добавить технологию</button>
+        @if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Technologist))
+        {
+            <button type="button" class="btn btn-primary" id="btn-crud-create"><i class="bi-database-add"></i> Добавить технологию</button>
+        }
+        @if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Normirovschik))
+        {
+            <span class="badge bg-info text-dark align-self-center py-2"><i class="bi bi-clock me-1"></i> Заполнение сроков</span>
+        }
     </div>
 </div>
 <table class="table table-striped text-center" style="table-layout: fixed; width: 100%;">
@@ -49,14 +56,23 @@
                 <td class="tdata">@(or.EndDate == null ? "-" : or.EndDate) </td>
                 <td class="tdata">@or.HourLength</td>
                 <td>
-                    <button type="button" class="btn btn-secondary btn-sm btn-crud-modify" title="Редактировать" data-id="@or.Id">
-                        <i class="bi-pencil"></i>
-                    </button>
+                    @if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Technologist)
+                         || User.IsInRole(NPO_Workflow.DAL.Models.Roles.Normirovschik))
+                    {
+                        <button type="button" class="btn btn-secondary btn-sm btn-crud-modify"
+                                title="@(User.IsInRole(NPO_Workflow.DAL.Models.Roles.Normirovschik) ? "Задать сроки" : "Редактировать")"
+                                data-id="@or.Id">
+                            <i class="bi-pencil"></i>
+                        </button>
+                    }
                 </td>
                 <td>
-                    <button type="button" class="btn btn-danger btn-sm btn-crud-delete" title="Удалить" data-id="@or.Id">
-                        <i class="bi-trash"></i>
-                    </button>
+                    @if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Technologist))
+                    {
+                        <button type="button" class="btn btn-danger btn-sm btn-crud-delete" title="Удалить" data-id="@or.Id">
+                            <i class="bi-trash"></i>
+                        </button>
+                    }
                 </td>
             </tr>
         }

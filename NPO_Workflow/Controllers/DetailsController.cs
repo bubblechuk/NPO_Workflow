@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +10,8 @@ using NPO_Workflow.ViewModels.Details;
 
 namespace NPO_Workflow.Controllers
 {
-    // [Authorize(Roles = @"DESKTOP-RDH7AFR\docker-users")]
+
+    [Authorize]
     public class DetailsController : Controller
     {
         private readonly NPOContext _context;
@@ -39,7 +40,7 @@ namespace NPO_Workflow.Controllers
             {
                 string searchLower = search.ToLower();
 
-                query = query.Where(vm => 
+                query = query.Where(vm =>
                     (vm.Name != null && vm.Name.ToLower().Contains(searchLower))
                     || (vm.OrderName != null && vm.OrderName.ToLower().Contains(searchLower))
                     || (vm.ParentDetailName != null && vm.ParentDetailName.ToLower().Contains(searchLower))
@@ -77,6 +78,7 @@ namespace NPO_Workflow.Controllers
             _context = context;
         }
         [HttpGet]
+        [Authorize(Roles = Roles.Technologist)]
         public async Task<IActionResult> Create()
         {
             var orders = await _context.Orders
@@ -94,6 +96,7 @@ namespace NPO_Workflow.Controllers
             return PartialView("Views/Details/_CreatePartial.cshtml", viewModel);
         }
         [HttpPost]
+        [Authorize(Roles = Roles.Technologist)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(DetailViewModel model)
         {
@@ -144,6 +147,7 @@ namespace NPO_Workflow.Controllers
             model.ParentDetailsList = new SelectList(parentDetails, "Id", "Name");
         }
         [HttpGet]
+        [Authorize(Roles = Roles.Technologist)]
         public async Task<IActionResult> Modify(int id)
         {
             var targetItem = await _context.Details.FirstOrDefaultAsync(item => item.Id == id);
@@ -171,6 +175,7 @@ namespace NPO_Workflow.Controllers
             return PartialView("Views/Details/_ModifyPartial.cshtml", model);
         }
         [HttpPost]
+        [Authorize(Roles = Roles.Technologist)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Modify(DetailViewModel model)
         {
@@ -247,6 +252,8 @@ namespace NPO_Workflow.Controllers
             }
         }
         [HttpPost]
+        [Authorize(Roles = Roles.Technologist)]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             var target = await _context.Details.FirstOrDefaultAsync(item => item.Id == id);

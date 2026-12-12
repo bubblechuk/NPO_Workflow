@@ -2,7 +2,7 @@
 
 <form asp-action="Create" asp-controller="Operations" method="post">
     @Html.AntiForgeryToken()
-    <p class="text-muted small"><span class="text-danger">*</span> — обязательные для заполнения поля</p>
+    <p class="text-muted small"><span class="text-danger">*</span> – обязательные для заполнения поля</p>
     <div class="form-group mb-2">
         <label asp-for="Name" class="form-label">Название <span class="text-danger">*</span></label>
         <input asp-for="Name" class="form-control" />

@@ -1,18 +1,71 @@
-﻿@{
-    ViewData["Username"] = User?.Identity?.Name ?? "Anonymous";
+@using System.Security.Claims
+@{
+    var displayName = User.FindFirst(NPO_Workflow.Auth.AuthConstants.FullNameClaim)?.Value
+                      ?? User.Identity?.Name
+                      ?? "Гость";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value;
+    var roleName = NPO_Workflow.DAL.Models.Roles.GetDisplayName(role);
+    ViewData["Username"] = displayName;
 }
-<h1 class="display-4 text-center m-5">Здравствуйте, @ViewData["Username"]!</h1>
-<h1 class="display-6 border-bottom p-3">Уведомления</h1>
+
+<h1 class="display-5 text-center m-5">Здравствуйте, @displayName!</h1>
+<h2 class="display-6 border-bottom p-3">Уведомления</h2>
+
 <div class="alert alert-info m-3" role="alert">
-    <p class="mb-0 d-flex align-items-center gap-2"> <i class="bi bi-info fs-4"></i> Вы идентифицированы системой как: @ViewData["UserName"]
+    <p class="mb-0 d-flex align-items-center gap-2">
+        <i class="bi bi-info-circle fs-4"></i>
+        Вы вошли в систему как <strong>@displayName</strong>, роль – <strong>@roleName</strong>.
     </p>
 </div>
 
-@if (ViewBag.Count > 0)
+@if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Director))
+{
+    <div class="card m-3 shadow-sm">
+        <div class="card-body">
+            <h3 class="h5"><i class="bi bi-briefcase me-2"></i>Рабочее место директора</h3>
+            <p class="mb-2">В разделе «Заказы» доступны регистрация принятых заказов, изменение и удаление записей, а также поиск и сортировка.</p>
+            <a class="btn btn-primary btn-sm" asp-controller="Orders" asp-action="Index">
+                <i class="bi bi-arrow-right me-1"></i> Перейти к заказам
+            </a>
+        </div>
+    </div>
+}
+else if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Technologist))
+{
+    <div class="card m-3 shadow-sm">
+        <div class="card-body">
+            <h3 class="h5"><i class="bi bi-gear me-2"></i>Рабочее место технолога</h3>
+            <p class="mb-2">Доступны справочник деталей и операций, формирование технологических процессов и их пооперационных маршрутов.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary btn-sm" asp-controller="Details" asp-action="Index">Детали</a>
+                <a class="btn btn-primary btn-sm" asp-controller="Technologies" asp-action="Index">Технологии</a>
+                <a class="btn btn-primary btn-sm" asp-controller="Operations" asp-action="Index">Операции</a>
+            </div>
+        </div>
+    </div>
+}
+else if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Normirovschik))
+{
+    <div class="card m-3 shadow-sm">
+        <div class="card-body">
+            <h3 class="h5"><i class="bi bi-clock-history me-2"></i>Рабочее место нормировщика</h3>
+            <p class="mb-2">В разделе «Технологии» можно задать плановые сроки выполнения заказа, а в «Календаре» – исключения производственного графика.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary btn-sm" asp-controller="Technologies" asp-action="Index">Сроки технологий</a>
+                <a class="btn btn-primary btn-sm" asp-controller="Calendar" asp-action="Index">Календарь</a>
+            </div>
+        </div>
+    </div>
+}
+
+@if (ViewBag.Count > 0 && (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Technologist)
+                            || User.IsInRole(NPO_Workflow.DAL.Models.Roles.Normirovschik)))
 {
     <div class="alert alert-warning m-3" role="alert">
         <p class="mb-0 d-flex align-items-center gap-2">
-            <i class="bi bi-exclamation fs-4"></i> Требуется заполнить сроки для @ViewBag.Count технологий. Нажмите <a href="/Technologies" class="alert-link">здесь</a> чтобы перейти к заполнению 
+            <i class="bi bi-exclamation-triangle fs-4"></i>
+            Требуется заполнить сроки для @ViewBag.Count технологий. Нажмите
+            <a asp-controller="Technologies" asp-action="Index" class="alert-link">здесь</a>, чтобы перейти к заполнению.
         </p>
     </div>
-} 
+}

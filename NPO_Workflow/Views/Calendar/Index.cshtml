@@ -1,7 +1,16 @@
 @model NPO_Workflow.ViewModels.Calendar.CalendarViewModel;
+@{
+    bool canEdit = User.IsInRole(NPO_Workflow.DAL.Models.Roles.Normirovschik);
+}
 
-<div class="d-flex flex-column justify-content-between align-items-center mb-3" id="crud-container" data-controller="@ViewContext.RouteData.Values["controller"]?.ToString()">
+<div class="d-flex flex-column justify-content-between align-items-center mb-3" id="crud-container"
+     data-controller="@ViewContext.RouteData.Values["controller"]?.ToString()"
+     data-readonly="@((!canEdit).ToString().ToLower())">
     <h1 class="display-6 m-3">Календарь</h1>
+    @if (!canEdit)
+    {
+        <span class="badge bg-secondary mb-2"><i class="bi bi-eye me-1"></i> Режим просмотра</span>
+    }
     <table class="table align-middle text-center table-calendar-fixed">
         <tr>
             <th></th>
@@ -53,24 +62,24 @@
             @for (int i = 0; i < Model.Days.Count; i++)
             {
                 var day = Model.Days[i];
-                <td class="@(day.IsException ? "bg-warning-subtle" : "") 
-           @(day.WorkingHours == 0m ? "bg-danger-subtle" : "") btn-calendar" 
+                <td class="@(day.IsException ? "bg-warning-subtle" : "")
+           @(day.WorkingHours == 0m ? "bg-danger-subtle" : "") btn-calendar"
                     data-date="@day.Date.ToString("yyyy/M/d", System.Globalization.CultureInfo.InvariantCulture)"
                     style="position: relative; cursor: pointer;"> <div class="d-flex flex-column day-cell" style="min-height: 100%">
                         <span class="align-self-start text-muted small">@day.Date.Day</span>
-        
+
                         <strong class="align-self-center" style="margin-top: 1rem">@day.WorkingHours ч</strong>
-        
+
                         @if (!string.IsNullOrEmpty(day.Comment))
                         {
                             <small class="text-truncate" style="color: #6f42c1;">@day.Comment</small>
                         }
                     </div>
 
-                    @if (day.IsException)
+                    @if (day.IsException && canEdit)
                     {
-                        <button type="button" 
-                                class="btn btn-sm btn-danger btn-calendar-delete" 
+                        <button type="button"
+                                class="btn btn-sm btn-danger btn-calendar-delete"
                                 data-date="@day.Date.ToString("yyyy/M/d", System.Globalization.CultureInfo.InvariantCulture)"
                                 style="position: absolute; top: 4px; right: 4px; padding: 0.1rem 0.3rem; z-index: 10;">
                             <i class="bi bi-trash"></i>
@@ -79,7 +88,7 @@
                 </td>
 
                 int currentPosition = Model.EmptyDaysBefore + i + 1;
-            
+
                 if (currentPosition % 7 == 0 && i != Model.Days.Count - 1)
                 {
                     @:</tr><tr>
@@ -89,7 +98,7 @@
             @{
                 int totalCells = Model.EmptyDaysBefore + Model.Days.Count;
                 int remainingCells = (7 - (totalCells % 7)) % 7;
-            
+
                 for (int k = 0; k < remainingCells; k++)
                 {
                     <td class="table-light">&nbsp;</td>

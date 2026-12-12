@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NPO_Workflow.DAL;
 using NPO_Workflow.ViewModels.Calendar;
@@ -7,7 +8,7 @@ using NPO_Workflow.DAL.Models;
 
 namespace NPO_Workflow.Controllers;
 
-
+[Authorize(Roles = Roles.Technologist + "," + Roles.Normirovschik)]
 public class CalendarController : Controller
 {
     private readonly NPOContext _context;
@@ -20,7 +21,7 @@ public class CalendarController : Controller
             year = DateTime.Now.Year;
             month = DateTime.Now.Month;
         }
-        if (year is < 2000 or > 2099 ||  month is < 1 or > 12) 
+        if (year is < 2000 or > 2099 ||  month is < 1 or > 12)
             return BadRequest(new {message = "Некорректный год или месяц!"});
         var firstDay = new DateOnly(year ?? DateTime.Now.Year, month ?? DateTime.Now.Month, 1);
         var lastDay = firstDay.AddMonths(1).AddDays(-1);
@@ -78,6 +79,7 @@ public class CalendarController : Controller
     }
 
     [HttpGet("Calendar/Create/{year:int}/{month:int}/{day:int}")]
+    [Authorize(Roles = Roles.Normirovschik)]
     public async Task<IActionResult> Create(int year, int month, int day)
     {
         var viewModel = new CalendarDayItemDto
@@ -87,6 +89,7 @@ public class CalendarController : Controller
         return PartialView("/Views/Calendar/_CreatePartial.cshtml", viewModel);
     }
     [HttpPost("Calendar/Create")]
+    [Authorize(Roles = Roles.Normirovschik)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CalendarDayItemDto viewModel)
     {
@@ -105,8 +108,9 @@ public class CalendarController : Controller
         await _context.SaveChangesAsync();
         return Ok();
     }
-    
+
     [HttpGet("/Calendar/Modify/{year:int}/{month:int}/{day:int}")]
+    [Authorize(Roles = Roles.Normirovschik)]
     public async Task<IActionResult> Modify(int year, int month, int day)
     {
         var targetDate = new DateOnly(year, month, day);
@@ -126,6 +130,7 @@ public class CalendarController : Controller
     }
 
     [HttpPost("/Calendar/Modify")]
+    [Authorize(Roles = Roles.Normirovschik)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Modify(CalendarDayItemDto viewModel)
     {
@@ -151,6 +156,8 @@ public class CalendarController : Controller
     }
 
     [HttpDelete("/Calendar/Delete/{year:int}/{month:int}/{day:int}")]
+    [Authorize(Roles = Roles.Normirovschik)]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int year, int month, int day)
     {
         var targetDate = new DateOnly(year, month, day);

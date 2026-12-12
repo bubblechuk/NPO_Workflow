@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
@@ -10,7 +10,8 @@ using NPO_Workflow.ViewModels.Operations;
 
 namespace NPO_Workflow.Controllers
 {
-    // [Authorize(Roles = @"DESKTOP-RDH7AFR\docker-users")]
+
+    [Authorize]
     public class OperationsController : Controller
     {
         private NPOContext _context;
@@ -22,7 +23,7 @@ namespace NPO_Workflow.Controllers
             if (!string.IsNullOrWhiteSpace(search))
             {
                 string searchLower = search.ToLower();
-                query = query.Where(op => 
+                query = query.Where(op =>
                     (op.Name != null && op.Name.ToLower().Contains(searchLower))
                     || (op.Instruction != null && op.Instruction.ToLower().Contains(searchLower))
                     || (op.Section != null && op.Section.ToLower().Contains(searchLower))
@@ -69,11 +70,13 @@ namespace NPO_Workflow.Controllers
             _context = context;
         }
         [HttpGet]
+        [Authorize(Roles = Roles.Technologist)]
         public IActionResult Create()
         {
             return PartialView("Views/Operations/_CreatePartial.cshtml", new OperationViewModel());
         }
         [HttpPost]
+        [Authorize(Roles = Roles.Technologist)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(OperationViewModel model)
         {
@@ -96,6 +99,7 @@ namespace NPO_Workflow.Controllers
             return Ok();
         }
         [HttpGet]
+        [Authorize(Roles = Roles.Technologist)]
         public async Task<IActionResult> Modify(int id)
         {
             var targetOperation = await _context.Operations.FirstOrDefaultAsync(operation => operation.Id == id);
@@ -116,6 +120,8 @@ namespace NPO_Workflow.Controllers
             return PartialView("Views/Operations/_ModifyPartial.cshtml", model);
         }
         [HttpPost]
+        [Authorize(Roles = Roles.Technologist)]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Modify(OperationViewModel model)
         {
             if (!ModelState.IsValid)
@@ -137,6 +143,8 @@ namespace NPO_Workflow.Controllers
             return Ok();
         }
         [HttpPost]
+        [Authorize(Roles = Roles.Technologist)]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             var targetOperation = await _context.Operations.FirstOrDefaultAsync(operation => operation.Id == id);

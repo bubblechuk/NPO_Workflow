@@ -1,9 +1,14 @@
-﻿@{
+@using System.Security.Claims
+@{
     ViewData["Title"] = "Home Page";
-    ViewData["Username"] = User?.Identity?.Name ?? "Anonymous";
+    var displayName = User.FindFirst(NPO_Workflow.Auth.AuthConstants.FullNameClaim)?.Value
+                      ?? User.Identity?.Name
+                      ?? "Гость";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value;
+    var roleName = NPO_Workflow.DAL.Models.Roles.GetDisplayName(role);
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,34 +31,69 @@
                     </button>
                     <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between text-white">
                         <ul class="navbar-nav flex-grow-1">
-                            <li class="nav-item">
-                                <a class="nav-link text-white" asp-area="" asp-controller="Home" asp-action="Index">Главная</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white" asp-area="" asp-controller="Orders" asp-action="Index">Заказы</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white" asp-area="" asp-controller="Details" asp-action="Index">Детали</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white" asp-area="" asp-controller="Technologies" asp-action="Index">Технологии</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white" asp-area="" asp-controller="Operations" asp-action="Index">Операции</a>
-                            </li>
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-area="" asp-controller="Home" asp-action="Index">Главная</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-area="" asp-controller="Orders" asp-action="Index">Заказы</a>
+                                </li>
+                                @if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Technologist))
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link text-white" asp-area="" asp-controller="Details" asp-action="Index">Детали</a>
+                                    </li>
+                                }
+                                @if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Technologist)
+                                     || User.IsInRole(NPO_Workflow.DAL.Models.Roles.Normirovschik))
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link text-white" asp-area="" asp-controller="Technologies" asp-action="Index">Технологии</a>
+                                    </li>
+                                }
+                                @if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Technologist))
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link text-white" asp-area="" asp-controller="Operations" asp-action="Index">Операции</a>
+                                    </li>
+                                }
+                                @if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Technologist)
+                                     || User.IsInRole(NPO_Workflow.DAL.Models.Roles.Normirovschik))
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link text-white" asp-controller="Calendar" asp-action="Index" title="Календарь">
+                                            <i class="bi bi-calendar-date"></i> Календарь
+                                        </a>
+                                    </li>
+                                }
+                            }
                         </ul>
-                        <ul class="navbar-nav">
-                            <li class="nav-item">
-                                <a class="nav-link text-white" asp-controller="Calendar" asp-action="Index" title="Календарь">
-                                    <i class="bi bi-calendar-date"></i>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <span class="nav-link text-white">
-                                    <i class="bi bi-person"></i>
-                                    <span class="fw text-white">@ViewData["Username"]</span>
-                                </span>
-                            </li>
+                        <ul class="navbar-nav align-items-sm-center">
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <li class="nav-item">
+                                    <span class="nav-link text-white" title="@roleName">
+                                        <i class="bi bi-person-circle"></i>
+                                        <span class="fw-semibold">@displayName</span>
+                                        <span class="badge bg-light text-primary ms-1">@roleName</span>
+                                    </span>
+                                </li>
+                                <li class="nav-item">
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-light ms-2" title="Выйти из системы">
+                                            <i class="bi bi-box-arrow-right"></i> Выйти
+                                        </button>
+                                    </form>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-controller="Account" asp-action="Login">Войти</a>
+                                </li>
+                            }
                         </ul>
                     </div>
                 </div>
@@ -71,12 +111,17 @@
             &copy; NPO Workflow (2026) - Все права защищены
         </div>
     </footer>
+
+    <div id="antiforgery-token" class="d-none">
+        @Html.AntiForgeryToken()
+    </div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script>
         $(document).ready(function () {
-        $('a.nav-link.active').closest('li').addClass('active');
+            $('a.nav-link.active').closest('li').addClass('active');
         });
     </script>
 </body>

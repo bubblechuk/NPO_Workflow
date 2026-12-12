@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NPO_Workflow.DAL;
@@ -9,6 +10,8 @@ using NPO_Workflow.ViewModels.Technologies;
 
 namespace NPO_Workflow.Controllers
 {
+
+    [Authorize]
     public class TechnologiesController : Controller
     {
         private readonly NPOContext _context;
@@ -70,6 +73,7 @@ namespace NPO_Workflow.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = Roles.Technologist)]
         public async Task<IActionResult> Create()
         {
             var viewModel = new TechnologyViewModel();
@@ -79,6 +83,7 @@ namespace NPO_Workflow.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = Roles.Technologist)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(TechnologyViewModel model)
         {
@@ -107,6 +112,7 @@ namespace NPO_Workflow.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = Roles.Technologist + "," + Roles.Normirovschik)]
         public async Task<IActionResult> Modify(int id)
         {
             var targetItem = await _context.Technologies.FirstOrDefaultAsync(item => item.Id == id);
@@ -119,6 +125,10 @@ namespace NPO_Workflow.Controllers
             {
                 Id = targetItem.Id,
                 DetailId = targetItem.DetailId,
+                DetailName = await _context.Details
+                    .Where(d => d.Id == targetItem.DetailId)
+                    .Select(d => d.Name)
+                    .FirstOrDefaultAsync(),
                 BeginDate = targetItem.BeginDate,
                 EndDate = targetItem.EndDate,
             };
@@ -129,6 +139,8 @@ namespace NPO_Workflow.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = Roles.Technologist + "," + Roles.Normirovschik)]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Modify(TechnologyViewModel model)
         {
             if (!ModelState.IsValid)
@@ -136,7 +148,7 @@ namespace NPO_Workflow.Controllers
                 await RebuildSelectListsAsync(model);
                 return PartialView("Views/Technologies/_ModifyPartial.cshtml", model);
             }
-            var currentHourLength = await (from to in _context.TechnologyOperations.Where(t => !t.IsDeleted) 
+            var currentHourLength = await (from to in _context.TechnologyOperations.Where(t => !t.IsDeleted)
                 where to.TechnologyId == model.Id
                 join op in _context.Operations.Where(d => !d.IsDeleted) on to.OperationId equals op.Id
                 select op.HourLength).SumAsync();
@@ -159,6 +171,8 @@ namespace NPO_Workflow.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = Roles.Technologist)]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             var target = await _context.Technologies.FirstOrDefaultAsync(tech => tech.Id == id);
@@ -182,6 +196,7 @@ namespace NPO_Workflow.Controllers
                 .ToListAsync();
 
             model.DetailsList = new SelectList(details, "Id", "Name", model.DetailId);
+            model.DetailName = details.FirstOrDefault(d => d.Id == model.DetailId)?.Name ?? model.DetailName;
         }
 
         private async Task<bool> IsEnoughTime(DateOnly? startDate, DateOnly? endDate, decimal? hourLength)
@@ -192,7 +207,7 @@ namespace NPO_Workflow.Controllers
             }
             var exceptions = await _context.CalendarExceptions
                 .Where(e => !e.IsDeleted && e.Date >= startDate.Value && e.Date <= endDate.Value)
-                .ToDictionaryAsync(e => e.Date, e => e.WorkingHours); 
+                .ToDictionaryAsync(e => e.Date, e => e.WorkingHours);
 
             var calendarWeeks = await _context.CalendarWeeks
                 .Where(w => w.CalendarId == 1)

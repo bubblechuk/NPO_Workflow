@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
@@ -20,7 +20,7 @@ namespace NPO_Workflow.TagHelpers
             {
                 var existingClasses = output.Attributes["class"]?.Value?.ToString() ?? "";
                 output.Attributes.SetAttribute("class", $"{existingClasses} active");
-            } 
+            }
         }
     }
 }

@@ -1,5 +1,17 @@
-﻿$(document).ready(() => {
+
+
+const antiforgeryToken = $('#antiforgery-token input[name="__RequestVerificationToken"]').val();
+$.ajaxSetup({
+    headers: {
+        'RequestVerificationToken': antiforgeryToken
+    }
+});
+
+$(document).ready(() => {
     const controller = $("#crud-container").data("controller")
+
+    const isCalendarReadOnly = $("#crud-container").data("readonly") === true;
+
     $('#btn-crud-create').click(function () {
         let url = '/' + controller + '/Create'
         $('#modalTitle').text("Новая запись");
@@ -53,7 +65,7 @@
             $(this).addClass('table-primary fw-bold');
             $('#btn-move-up, #btn-move-down').prop('disabled', false);
         });
-    
+
     $('#createModal').on('submit', 'form', function (e) {
         e.preventDefault();
         let $form = $(this);
@@ -102,13 +114,16 @@
             window.location.replace('/TechOps/Move?techopid=' + selectedId + '&direction=0&selectedOpId=' + selectedId);
         }
     });
-    
+
     $(".table-calendar-fixed").on("click", "day-cell", function (e) {
         e.stopPropagation();
 
     })
-    
+
     $(".btn-calendar").on("click", function (e) {
+        if (isCalendarReadOnly) {
+            return;
+        }
         if ($(e.target).closest('.btn-calendar-delete').length > 0) {
             return;
         }
@@ -150,5 +165,5 @@
         }
     })
 })
-        
+
         

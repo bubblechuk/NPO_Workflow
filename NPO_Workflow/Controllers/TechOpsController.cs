@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NpgsqlTypes;
@@ -12,6 +13,7 @@ using NPO_Workflow.ViewModels.TechOps;
 namespace NPO_Workflow.Controllers
 {
 
+    [Authorize]
     public class TechOpsController : Controller
     {
         private readonly NPOContext _context;
@@ -72,6 +74,7 @@ namespace NPO_Workflow.Controllers
             _context = context;
         }
         [HttpGet]
+        [Authorize(Roles = Roles.Technologist)]
         public async Task<IActionResult> Create()
         {
             var viewModel = new TechOpViewModel();
@@ -81,6 +84,7 @@ namespace NPO_Workflow.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = Roles.Technologist)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([FromQuery] int techid, TechOpViewModel model)
         {
@@ -96,13 +100,13 @@ namespace NPO_Workflow.Controllers
             }
             var lastItem = await _context.TechnologyOperations
                 .Where(item => item.TechnologyId == techid)
-                .OrderByDescending(item => item.HierarchyId) 
+                .OrderByDescending(item => item.HierarchyId)
                 .FirstOrDefaultAsync() ?? new TechnologyOperation() { HierarchyId = 0 };
             var newItem = new TechnologyOperation
             {
                 HierarchyId = lastItem.HierarchyId + 1,
                 TechnologyId = techid,
-                OperationId = model.OperationId,  
+                OperationId = model.OperationId,
                 IsDeleted = false
             };
             _context.TechnologyOperations.Add(newItem);
@@ -130,6 +134,7 @@ namespace NPO_Workflow.Controllers
             model.OperationsList = new SelectList(operations, "Id", "Name", model.OperationId);
         }
         [HttpGet]
+        [Authorize(Roles = Roles.Technologist)]
         public async Task<IActionResult> Modify(int id)
         {
             var targetItem = await _context.TechnologyOperations.FirstOrDefaultAsync(item => item.Id == id);
@@ -150,6 +155,8 @@ namespace NPO_Workflow.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = Roles.Technologist)]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Modify(TechOpViewModel model)
         {
             if (model.OperationId <= 0)
@@ -172,6 +179,8 @@ namespace NPO_Workflow.Controllers
             return Ok();
         }
         [HttpPost]
+        [Authorize(Roles = Roles.Technologist)]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             var target = await _context.TechnologyOperations.FirstOrDefaultAsync(tech => tech.Id == id);
@@ -185,7 +194,7 @@ namespace NPO_Workflow.Controllers
         }
 
         [HttpGet]
-        [HttpGet]
+        [Authorize(Roles = Roles.Technologist)]
         public async Task<IActionResult> Move([FromQuery] int techopid, [FromQuery] int direction, [FromQuery] int? selectedOpId)
         {
             var currentOp = await _context.TechnologyOperations.FirstOrDefaultAsync(tech => tech.Id == techopid);

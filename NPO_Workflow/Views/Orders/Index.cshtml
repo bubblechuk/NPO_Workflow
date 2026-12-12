@@ -1,4 +1,4 @@
-﻿@model IEnumerable<NPO_Workflow.ViewModels.Orders.OrderViewModel>
+@model IEnumerable<NPO_Workflow.ViewModels.Orders.OrderViewModel>
 
 <div class="d-flex justify-content-between align-items-center mt-3 mb-3" id="crud-container" data-controller="@ViewContext.RouteData.Values["controller"]?.ToString()">
     <form method="get" action="@Url.Action("Index", "Orders")">
@@ -11,7 +11,14 @@
     </form>
     <h1 class="display-6">Заказы</h1>
     <div class="d-flex gap-2">
-        <button type="button" class="btn btn-primary" id="btn-crud-create"><i class="bi-database-add"></i> Добавить заказ</button>
+        @if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Director))
+        {
+            <button type="button" class="btn btn-primary" id="btn-crud-create"><i class="bi-database-add"></i> Добавить заказ</button>
+        }
+        else
+        {
+            <span class="badge bg-secondary align-self-center py-2"><i class="bi bi-eye me-1"></i> Режим просмотра</span>
+        }
     </div>
 </div>
 <table class="table table-striped text-center" style="table-layout: fixed; width: 100%;">
@@ -49,14 +56,20 @@
                 <td class="tdata" title="@or.Comment">@or.Comment</td>
 
                 <td>
-                    <button type="button" class="btn btn-secondary btn-sm btn-crud-modify" title="Редактировать" data-id="@or.Id">
-                        <i class="bi-pencil"></i>
-                    </button>
+                    @if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Director))
+                    {
+                        <button type="button" class="btn btn-secondary btn-sm btn-crud-modify" title="Редактировать" data-id="@or.Id">
+                            <i class="bi-pencil"></i>
+                        </button>
+                    }
                 </td>
                 <td>
-                    <button type="button" class="btn btn-danger btn-sm btn-crud-delete" title="Удалить" data-id="@or.Id">
-                        <i class="bi-trash"></i>
-                    </button>
+                    @if (User.IsInRole(NPO_Workflow.DAL.Models.Roles.Director))
+                    {
+                        <button type="button" class="btn btn-danger btn-sm btn-crud-delete" title="Удалить" data-id="@or.Id">
+                            <i class="bi-trash"></i>
+                        </button>
+                    }
                 </td>
             </tr>
         }

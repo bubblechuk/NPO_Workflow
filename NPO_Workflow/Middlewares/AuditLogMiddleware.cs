@@ -1,4 +1,4 @@
-﻿using NPO_Workflow.DAL.Services;
+using NPO_Workflow.DAL.Services;
 
 namespace NPO_Workflow.Middlewares
 {
@@ -6,7 +6,7 @@ namespace NPO_Workflow.Middlewares
     {
         private readonly RequestDelegate _next;
         public AuditLogMiddleware(RequestDelegate next)
-        { 
+        {
             _next = next;
         }
         public async Task InvokeAsync(HttpContext context, ICurrentUserService currentUser)

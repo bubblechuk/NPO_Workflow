@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NPO_Workflow.DAL;
@@ -9,7 +9,8 @@ using NPO_Workflow.ViewModels.Orders;
 
 namespace NPO_Workflow.Controllers
 {
-    // [Authorize(Roles = @"DESKTOP-RDH7AFR\docker-users")]
+
+    [Authorize]
     public class OrdersController : Controller
     {
         private readonly NPOContext _context;
@@ -21,7 +22,7 @@ namespace NPO_Workflow.Controllers
             if (!string.IsNullOrWhiteSpace(search))
             {
                 string searchLower = search.ToLower();
-                query = query.Where(or => 
+                query = query.Where(or =>
                     (or.Name != null && or.Name.ToLower().Contains(searchLower))
                     || (or.InternationalName != null && or.InternationalName.ToLower().Contains(searchLower))
                     || (or.Comment != null && or.Comment.ToLower().Contains(searchLower))
@@ -62,11 +63,13 @@ namespace NPO_Workflow.Controllers
             _context = context;
         }
         [HttpGet]
+        [Authorize(Roles = Roles.Director)]
         public IActionResult Create()
         {
             return PartialView("Views/Orders/_CreatePartial.cshtml", new OrderViewModel());
         }
         [HttpPost]
+        [Authorize(Roles = Roles.Director)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(OrderViewModel model)
         {
@@ -86,6 +89,7 @@ namespace NPO_Workflow.Controllers
             return Ok();
         }
         [HttpGet]
+        [Authorize(Roles = Roles.Director)]
         public async Task<IActionResult> Modify(int id)
         {
             var targetItem = await _context.Orders.FirstOrDefaultAsync(item => item.Id == id);
@@ -103,6 +107,8 @@ namespace NPO_Workflow.Controllers
             return PartialView("Views/Orders/_ModifyPartial.cshtml", model);
         }
         [HttpPost]
+        [Authorize(Roles = Roles.Director)]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Modify(OrderViewModel model)
         {
             if (!ModelState.IsValid)
@@ -121,6 +127,8 @@ namespace NPO_Workflow.Controllers
             return Ok();
         }
         [HttpPost]
+        [Authorize(Roles = Roles.Director)]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             var targetOrder = await _context.Orders.FirstOrDefaultAsync(order => order.Id == id);
