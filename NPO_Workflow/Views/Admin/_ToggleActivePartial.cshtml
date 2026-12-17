@@ -1,0 +1,31 @@
+@model NPO_Workflow.ViewModels.Admin.ToggleUserActiveViewModel
+
+<form asp-controller="Admin" asp-action="ToggleActive" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="modal-body">
+        <p>
+            Вы действительно хотите
+            <strong>@(Model.IsActive ? "заблокировать" : "разблокировать")</strong>
+            пользователя?
+        </p>
+
+        <dl class="row mb-0">
+            <dt class="col-sm-4">ФИО</dt>
+            <dd class="col-sm-8">@Model.FullName</dd>
+
+            <dt class="col-sm-4">Логин</dt>
+            <dd class="col-sm-8">@Model.UserName</dd>
+        </dl>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            Отмена
+        </button>
+        <button type="submit" class="btn @(Model.IsActive ? "btn-danger" : "btn-success")">
+            @(Model.IsActive ? "Заблокировать" : "Разблокировать")
+        </button>
+    </div>
+</form>

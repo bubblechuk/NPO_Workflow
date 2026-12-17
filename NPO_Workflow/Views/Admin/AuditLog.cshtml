@@ -1,0 +1,337 @@
+
+@using NPO_Workflow.ViewModels.Admin
+@model IEnumerable<AuditLogViewModel>
+
+@{
+    ViewData["Title"] = "Журнал действий";
+
+    var search = ViewBag.SearchQuery as string;
+    var sortBy = ViewBag.SortBy as string ?? "CreatedAt";
+    bool sortOrder = ViewBag.SortOrder ?? true;
+
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
+    int totalItems = ViewBag.TotalItems;
+    int pageSize = ViewBag.PageSize;
+
+    int firstItem = totalItems == 0 ? 0 : (currentPage - 1) * pageSize + 1;
+    int lastItem = Math.Min(currentPage * pageSize, totalItems);
+}
+
+<div id="crud-container"
+     data-controller="Admin"
+     data-readonly="true">
+
+    <div class="container-fluid py-4 d-flex flex-column"
+         style="min-height: calc(100vh - 70px)">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-semibold">Журнал действий</h2>
+                <p class="text-muted mb-0">История операций и изменений в системе</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm flex-grow-1"
+             style="min-height: 450px">
+
+            <div class="card-body d-flex flex-column">
+
+                <form method="get"
+                      asp-controller="Admin"
+                      asp-action="AuditLog"
+                      class="mb-3">
+
+                    <div class="input-group">
+                        <input type="text"
+                               name="search"
+                               value="@search"
+                               class="form-control"
+                               placeholder="Поиск по пользователю, действию, таблице или пути..." />
+
+                        <button class="btn btn-outline-primary" type="submit">
+                            <i class="bi bi-search"></i>
+                            Найти
+                        </button>
+
+                        @if (!string.IsNullOrWhiteSpace(search))
+                        {
+                            <a asp-action="AuditLog"
+                               class="btn btn-outline-secondary">
+                                Сбросить
+                            </a>
+                        }
+                    </div>
+                </form>
+
+                <div class="table-responsive flex-grow-1 border rounded-3 overflow-hidden">
+                    <table class="table table-hover align-middle text-center mb-0"
+                           style="table-layout: fixed; width: 100%;">
+
+                        <thead class="table-light">
+                            <tr>
+                                @foreach (SortColumn column in ViewBag.Columns)
+                                {
+                                    var nextOrder = sortBy == column.Key ? !sortOrder : true;
+
+                                    string widthStyle = column.Key switch
+                                    {
+                                        "Id" => "width: 60px;",
+                                        "CreatedAt" => "width: 160px;",
+                                        "UserName" => "width: 180px;",
+                                        "Action" => "width: 130px;",
+                                        "RequestPath" => "width: 180px;",
+                                        "TableName" => "width: 130px;",
+                                        _ => ""
+                                    };
+
+                                    <th style="@widthStyle">
+                                        <a class="text-decoration-none text-dark"
+                                           asp-action="AuditLog"
+                                           asp-route-search="@search"
+                                           asp-route-sortBy="@column.Key"
+                                           asp-route-sortOrder="@nextOrder"
+                                           asp-route-page="1">
+
+                                            @column.Label
+
+                                            @if (sortBy == column.Key)
+                                            {
+                                                <i class="bi @(sortOrder ? "bi-sort-down" : "bi-sort-down-alt")"></i>
+                                            }
+                                        </a>
+                                    </th>
+                                }
+
+                                <th style="width: 100px;">Изменения</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        Записи не найдены
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var log in Model)
+                                {
+                                    <tr>
+                                        <td>@log.Id</td>
+
+                                        <td>
+                                            <span class="text-nowrap">
+                                                @log.CreatedAt.ToString("dd.MM.yyyy")
+                                            </span>
+                                            <br />
+                                            <span class="text-muted small">
+                                                @log.CreatedAt.ToString("HH:mm:ss")
+                                            </span>
+                                        </td>
+
+                                        <td class="text-truncate" title="@log.FullName">
+                                            <div>@log.FullName</div>
+                                            <span class="text-muted small">
+                                                @log.UserName (ID: @log.UserId)
+                                            </span>
+                                        </td>
+
+                                        <td class="text-truncate" title="@log.Action">
+                                            @log.Action
+                                        </td>
+
+                                        <td class="text-truncate" title="@log.RequestPath">
+                                            @(log.RequestPath ?? "-")
+                                        </td>
+
+                                        <td class="text-truncate" title="@log.TableName">
+                                            @(log.TableName ?? "-")
+                                        </td>
+
+                                        <td>
+                                            @if (!string.IsNullOrWhiteSpace(log.Changes))
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-primary"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#changesModal"
+                                                        data-changes="@log.Changes">
+                                                    <i class="bi bi-eye"></i>
+                                                    Просмотр
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">—</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+
+                            @if (Model.Count() < pageSize)
+                            {
+                                @for (int i = 0; i < pageSize - Model.Count(); i++)
+                                {
+                                    <tr style="height: 48px;">
+                                        @for (int j = 0; j < 7; j++)
+                                        {
+                                            <td>&nbsp;</td>
+                                        }
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-auto pt-3">
+                    <small class="text-muted">
+                        Показано @firstItem–@lastItem из @totalItems записей
+                    </small>
+
+                    <partial name="_Pagination" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="changesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-primary">
+                <div>
+                    <h5 class="modal-title text-white">
+                        <i class="bi bi-arrow-left-right me-2"></i>
+                        Изменения записи
+                    </h5>
+                    <small class="text-white">
+                        Сравнение значений до и после операции
+                    </small>
+                </div>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Закрыть">
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;" class="table-light">Поле</th>
+                                <th style="width: 40%;" class="table-danger">
+                                    <i class="bi bi-dash-circle me-1"></i>
+                                    Старое значение
+                                </th>
+                                <th style="width: 40%;" class="table-success">
+                                    <i class="bi bi-plus-circle me-1"></i>
+                                    Новое значение
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="changesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("changesModal").addEventListener("show.bs.modal", function (event) {
+        const button = event.relatedTarget;
+        const changes = JSON.parse(button.getAttribute("data-changes"));
+
+        const oldValues = changes.Old ?? {};
+        const newValues = changes.New ?? {};
+
+        const properties = [...new Set([
+            ...Object.keys(oldValues),
+            ...Object.keys(newValues)
+        ])];
+
+        const tbody = document.getElementById("changesTableBody");
+        tbody.replaceChildren();
+
+        const formatValue = (value) => {
+            if (value === null) return "null";
+            if (value === undefined) return "—";
+            if (typeof value === "string") return value === "" ? '""' : value;
+            if (typeof value === "object") return JSON.stringify(value, null, 2);
+            return String(value);
+        };
+
+        const createCell = (value, className) => {
+            const td = document.createElement("td");
+            const content = document.createElement("div");
+
+            content.className = "text-break";
+            content.style.whiteSpace = "pre-wrap";
+            content.textContent = formatValue(value);
+
+            if (value === undefined) {
+                content.classList.add("text-muted");
+            }
+
+            td.className = className;
+            td.appendChild(content);
+
+            return td;
+        };
+
+        if (properties.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 3;
+            cell.className = "text-center text-muted py-4";
+            cell.textContent = "Нет данных об изменениях";
+
+            row.appendChild(cell);
+            tbody.appendChild(row);
+            return;
+        }
+
+        for (const property of properties) {
+            const row = document.createElement("tr");
+            const propertyCell = document.createElement("th");
+
+            propertyCell.scope = "row";
+            propertyCell.className = "table-light text-break";
+            propertyCell.textContent = property;
+
+            row.appendChild(propertyCell);
+            row.appendChild(createCell(oldValues[property], "bg-danger-subtle"));
+            row.appendChild(createCell(newValues[property], "bg-success-subtle"));
+
+            tbody.appendChild(row);
+        }
+    });
+</script>
+
+<script>
+    document.getElementById("changesModal").addEventListener("show.bs.modal", function (event) {
+        const button = event.relatedTarget;
+        const changes = button.getAttribute("data-changes");
+
+        document.getElementById("changesContent").textContent = changes;
+    });
+</script>

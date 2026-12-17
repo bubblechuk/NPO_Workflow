@@ -1,0 +1,38 @@
+@model NPO_Workflow.ViewModels.Admin.CreateUserViewModel
+<form asp-action="Create" asp-controller="Admin" method="post">
+    @Html.AntiForgeryToken()
+    <div class="modal-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label">ФИО <span class="text-danger">*</span></label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="UserName" class="form-label">Логин <span class="text-danger">*</span></label>
+            <input asp-for="UserName" class="form-control" autocomplete="off" />
+            <span asp-validation-for="UserName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label">Пароль <span class="text-danger">*</span></label>
+            <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="RoleId" class="form-label">Роль <span class="text-danger">*</span></label>
+            <select asp-for="RoleId" asp-items="Model.Roles" class="form-select">
+                <option value="">Выберите роль</option>
+            </select>
+            <span asp-validation-for="RoleId" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+        <button type="submit" class="btn btn-success">Создать</button>
+    </div>
+</form>

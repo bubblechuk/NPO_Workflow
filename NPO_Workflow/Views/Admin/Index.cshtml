@@ -1,0 +1,195 @@
+
+@model List<NPO_Workflow.ViewModels.Admin.UserListViewModel>
+
+@{
+    ViewData["Title"] = "Управление пользователями";
+
+    var search = ViewBag.SearchQuery as string;
+    var sortBy = ViewBag.SortBy as string ?? "Id";
+    bool sortOrder = ViewBag.SortOrder ?? true;
+
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
+    int totalItems = ViewBag.TotalItems;
+    int pageSize = ViewBag.PageSize;
+
+    int firstItem = totalItems == 0 ? 0 : (currentPage - 1) * pageSize + 1;
+    int lastItem = Math.Min(currentPage * pageSize, totalItems);
+}
+
+<div id="crud-container"
+     data-controller="Admin"
+     data-create-title="Добавление пользователя">
+
+    <div class="container-fluid py-4 d-flex flex-column"
+         style="min-height: calc(100vh - 70px)">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-semibold">Администрирование</h2>
+                <p class="text-muted mb-0">Управление учётными записями системы</p>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="button"
+                        class="btn btn-success"
+                        id="btn-crud-create">
+                    <i class="bi bi-person-plus me-1"></i>
+                    Добавить пользователя
+                </button>
+            </div>
+        </div>
+
+        <div class="card shadow-sm flex-grow-1"
+             style="min-height: 450px">
+
+            <div class="card-body d-flex flex-column">
+
+                <form method="get"
+                      asp-controller="Admin"
+                      asp-action="Index"
+                      class="mb-3">
+
+                    <div class="input-group">
+                        <input type="text"
+                               name="search"
+                               value="@search"
+                               class="form-control"
+                               placeholder="Поиск по ФИО, логину или роли..." />
+
+                        <button class="btn btn-outline-primary" type="submit">
+                            <i class="bi bi-search"></i>
+                            Найти
+                        </button>
+
+                        @if (!string.IsNullOrWhiteSpace(search))
+                        {
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                Сбросить
+                            </a>
+                        }
+                    </div>
+                </form>
+
+                <div class="table-responsive flex-grow-1 border rounded-3 overflow-hidden">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                @foreach (SortColumn column in ViewBag.Columns)
+                                {
+                                    var nextOrder = sortBy == column.Key ? !sortOrder : true;
+
+                                    <th>
+                                        <a class="text-decoration-none text-dark"
+                                           asp-action="Index"
+                                           asp-route-search="@search"
+                                           asp-route-sortBy="@column.Key"
+                                           asp-route-sortOrder="@nextOrder"
+                                           asp-route-page="1">
+
+                                            @column.Label
+
+                                            @if (sortBy == column.Key)
+                                            {
+                                                <i class="bi @(sortOrder ? "bi-sort-down" : "bi-sort-down-alt")"></i>
+                                            }
+                                        </a>
+                                    </th>
+                                }
+
+                                <th class="text-end">Действия</th>
+                            </tr>
+                        </thead>
+
+                        <tbody class="tbody-users">
+                            @if (Model.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        Пользователи не найдены
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var user in Model)
+                                {
+                                    <tr>
+                                        <td>@user.Id</td>
+
+                                        <td>
+                                            <div class="fw-semibold">
+                                                @user.FullName
+                                            </div>
+                                        </td>
+
+                                        <td>@user.UserName</td>
+
+                                        <td>@user.RoleName</td>
+
+                                        <td>
+                                            @if (user.IsActive)
+                                            {
+                                                <span class="badge text-bg-success">
+                                                    Активен
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge text-bg-secondary">
+                                                    Заблокирован
+                                                </span>
+                                            }
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex justify-content-end gap-1">
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-primary btn-crud-modal"
+                                                        data-action="Modify"
+                                                        data-id="@user.Id"
+                                                        data-title="Редактирование пользователя"
+                                                        title="Редактировать">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-warning btn-crud-modal"
+                                                        data-action="ChangePassword"
+                                                        data-id="@user.Id"
+                                                        data-title="Изменение пароля"
+                                                        title="Сменить пароль">
+                                                    <i class="bi bi-key"></i>
+                                                </button>
+
+                                                <button type="button"
+                                                        class="btn btn-sm @(user.IsActive ? "btn-outline-danger" : "btn-outline-success") btn-crud-modal"
+                                                        data-action="ToggleActive"
+                                                        data-id="@user.Id"
+                                                        data-title="Изменение статуса пользователя"
+                                                        title="@(user.IsActive ? "Заблокировать" : "Разблокировать")">
+                                                    <i class="bi @(user.IsActive ? "bi-person-lock" : "bi-person-check")"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-auto pt-3">
+                    <small class="text-muted">
+                        Показано @firstItem–@lastItem из @totalItems пользователей
+                    </small>
+
+                    <partial name="_Pagination" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="_Modal" />

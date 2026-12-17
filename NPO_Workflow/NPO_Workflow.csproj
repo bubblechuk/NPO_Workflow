@@ -25,4 +25,34 @@
     <ProjectReference Include="..\NPO_Workflow.DAL\NPO_Workflow.DAL.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Auth\" />
+    <Folder Include="Services\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <_ContentIncludedByDefault Remove="Views\Operations\Index.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Operations\_CreatePartial.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Operations\_ModifyPartial.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Orders\Index.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Orders\_CreatePartial.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Orders\_ModifyPartial.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Shared\Error.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Shared\_Layout.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Technologies\Index.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Technologies\_CreatePartial.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Technologies\_ModifyPartial.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\TechOps\Index.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\TechOps\_CreatePartial.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\TechOps\_ModifyPartial.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Details\Index.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Details\_CreatePartial.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Details\_ModifyPartial.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Calendar\Index.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Calendar\_CreatePartial.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Calendar\_ModifyPartial.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Account\AccessDenied.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Account\Login.cshtml" />
+  </ItemGroup>
+
 </Project>

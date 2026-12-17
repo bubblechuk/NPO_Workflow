@@ -1,22 +1,35 @@
 @if (ViewBag.TotalPages > 1)
 {
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Admin";
+
     int startPage = Math.Max(1, ViewBag.CurrentPage - 1);
     int endPage = Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 1);
+
     <div class="d-flex justify-content-center">
-        <ul class="pagination">
+        <ul class="mb-0 pagination">
             <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
-                <a class="page-link" href="@Url.Action("Index", new { search = ViewBag.SearchQuery, sortBy = ViewBag.SortBy, sortOrder = ViewBag.SortOrder, page = ViewBag.CurrentPage - 1 })">Пред.</a>
+                <a class="page-link"
+                   href="@Url.Action(action, controller, new { search = ViewBag.SearchQuery, sortBy = ViewBag.SortBy, sortOrder = ViewBag.SortOrder, page = ViewBag.CurrentPage - 1 })">
+                    Назад
+                </a>
             </li>
 
             @for (int p = startPage; p <= endPage; p++)
             {
                 <li class="page-item @(p == ViewBag.CurrentPage ? "active" : "")">
-                    <a class="page-link" href="@Url.Action("Index", new { search = ViewBag.SearchQuery, sortBy = ViewBag.SortBy, sortOrder = ViewBag.SortOrder, page = p })">@p</a>
+                    <a class="page-link"
+                       href="@Url.Action(action, controller, new { search = ViewBag.SearchQuery, sortBy = ViewBag.SortBy, sortOrder = ViewBag.SortOrder, page = p })">
+                        @p
+                    </a>
                 </li>
             }
 
             <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
-                <a class="page-link" href="@Url.Action("Index", new { search = ViewBag.SearchQuery, sortBy = ViewBag.SortBy, sortOrder = ViewBag.SortOrder, page = ViewBag.CurrentPage + 1 })">След.</a>
+                <a class="page-link"
+                   href="@Url.Action(action, controller, new { search = ViewBag.SearchQuery, sortBy = ViewBag.SortBy, sortOrder = ViewBag.SortOrder, page = ViewBag.CurrentPage + 1 })">
+                    Вперед
+                </a>
             </li>
         </ul>
     </div>

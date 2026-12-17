@@ -1,6 +1,5 @@
-
-
 const antiforgeryToken = $('#antiforgery-token input[name="__RequestVerificationToken"]').val();
+
 $.ajaxSetup({
     headers: {
         'RequestVerificationToken': antiforgeryToken
@@ -8,81 +7,83 @@ $.ajaxSetup({
 });
 
 $(document).ready(() => {
-    const controller = $("#crud-container").data("controller")
-
+    const controller = $("#crud-container").data("controller");
     const isCalendarReadOnly = $("#crud-container").data("readonly") === true;
 
     $('#btn-crud-create').click(function () {
-        let url = '/' + controller + '/Create'
-        $('#modalTitle').text("Новая запись");
-        $('#modalBodyContainer').load(url, function () {
-            $('#createModal').modal('show')
-        })
-    })
-    $('.tbody-operations').on('click', '.btn-crud-modify', function (e) {
-        e.stopPropagation();
-        let operationId = $(this).data('id')
-        let url = '/' + controller + "/Modify" + '/' + operationId
-        $('#modalTitle').text("Редактирование записи")
-        $('#modalBodyContainer').load(url, function () {
-            $('#createModal').modal('show')
-        })
-    })
-        .on('click', '.btn-crud-delete', function (e) {
-        e.stopPropagation();
-        let operationId = $(this).data('id');
-        let url = '/' + controller + '/Delete';
-        let $row = $(this).closest('tr');
-        if (confirm(`Вы уверены что хотите удалить запись с ID: ${operationId}?`)) {
-            $.ajax({
-                url: url,
-                type: 'POST',
-                data: {id: operationId},
-                success: function (result) {
-                    $row.fadeOut(400, function () {
-                        $(this).remove();
-                        window.location.reload();
-                    });
-                },
-                error: function (xhr, status, error) {
-                    alert('Ошибка удаления записи: ' + error);
-                }
-            });
-        }
-    })
-        .on('click', '.tbody-tr', function () {
+        const url = '/' + controller + '/Create';
+        const title = $('#crud-container').data('create-title') || 'Новая запись';
 
-        let techId = $(this).find('td[data="tech-id"]').text().trim();
-        window.location.href = '/Technologies/Operations/' + techId;
-    })
-        .on('click', '.op-row', function (e) {
-            if ($(e.target).closest('.btn-crud-modify, .btn-crud-delete').length > 0) {
-                return;
-            }
-            let $radio = $(this).find('.op-radio');
-            $radio.prop('checked', true);
-            $('.op-row').removeClass('table-primary fw-bold');
-            $(this).addClass('table-primary fw-bold');
-            $('#btn-move-up, #btn-move-down').prop('disabled', false);
+        $('#modalTitle').text(title);
+
+        $('#modalBodyContainer').load(url, function () {
+            $('#createModal').modal('show');
         });
+    });
+
+    $('#crud-container').on('click', '.btn-crud-modal', function (e) {
+        e.stopPropagation();
+
+        const action = $(this).data('action');
+        const id = $(this).data('id');
+        const title = $(this).data('title') || 'Окно редактирования';
+        const url = '/' + controller + '/' + action + (id ? '/' + id : '');
+        $('#modalTitle').text(title);
+        $('#modalBodyContainer').load(url, function () {
+            $('#createModal').modal('show');
+        });
+    });
+
+    $('.tbody-users').on('click', '.btn-crud-toggle', function (e) {
+        e.stopPropagation();
+
+        const userId = $(this).data('id');
+        const isActive = $(this).data('active') === true || $(this).data('active') === 'True';
+        const action = isActive ? 'заблокировать' : 'разблокировать';
+        
+        if (!confirm(`Вы уверены, что хотите ${action} пользователя?`)) {
+            return;
+        }
+        console.log(userId + " " + isActive + " " + action);
+        $.ajax({
+            url: '/' + controller + '/ToggleActive',
+            type: 'POST',
+            data: { id: userId },
+            success: function () {
+                window.location.reload();
+            },
+            error: function (xhr) {
+                const errorMessage = xhr.responseJSON?.message || xhr.responseText || 'Не удалось изменить статус пользователя.';
+                alert(xhr.responseJSON?.message);
+                alert(xhr.responseText);
+            }
+        });
+    });
 
     $('#createModal').on('submit', 'form', function (e) {
         e.preventDefault();
-        let $form = $(this);
-        let url = $form.attr('action');
-        let currentUrl = window.location.href;
-        let formData = $form.serialize();
+
+        const $form = $(this);
+        const url = $form.attr('action');
+        const currentUrl = window.location.href;
+        const formData = $form.serialize();
+
+        let requestUrl = url;
+
         if (currentUrl.includes("Technologies/Operations")) {
-            url += '?techid=' + currentUrl.split("/")[5];
+            requestUrl += '?techid=' + currentUrl.split("/")[5];
         }
+
         $.ajax({
-            url: url,
+            url: requestUrl,
             type: 'POST',
             data: formData,
-            success: function (response, status, xhr) {
+            success: function (response) {
                 if (response && response.indexOf('<form') !== -1) {
                     $('#modalBodyContainer').html(response);
-                    let $newForm = $('#modalBodyContainer').find('form');
+
+                    const $newForm = $('#modalBodyContainer').find('form');
+
                     if (typeof $.validator !== 'undefined' && $.validator.unobtrusive) {
                         $.validator.unobtrusive.parse($newForm);
                     }
@@ -92,78 +93,9 @@ $(document).ready(() => {
                 }
             },
             error: function (xhr, status, error) {
-                let errorMessage = error;
-                if (xhr.responseText) {
-                    errorMessage = xhr.responseText;
-                }
+                const errorMessage = xhr.responseText || error;
                 alert("Ошибка при отправке данных: " + errorMessage);
             }
         });
     });
-
-    $('#btn-move-up').on('click', function () {
-        let selectedId = $('.op-radio:checked').val();
-        if (selectedId) {
-            window.location.replace('/TechOps/Move?techopid=' + selectedId + '&direction=1&selectedOpId=' + selectedId);
-        }
-    });
-
-    $('#btn-move-down').on('click', function () {
-        let selectedId = $('.op-radio:checked').val();
-        if (selectedId) {
-            window.location.replace('/TechOps/Move?techopid=' + selectedId + '&direction=0&selectedOpId=' + selectedId);
-        }
-    });
-
-    $(".table-calendar-fixed").on("click", "day-cell", function (e) {
-        e.stopPropagation();
-
-    })
-
-    $(".btn-calendar").on("click", function (e) {
-        if (isCalendarReadOnly) {
-            return;
-        }
-        if ($(e.target).closest('.btn-calendar-delete').length > 0) {
-            return;
-        }
-        e.preventDefault();
-        let date = $(this).data('date');
-        let $exception = $(this).closest('td').find('small');
-        let isEditing = $exception.length > 0;
-        let action = isEditing ? '/Modify' : '/Create';
-        let url = '/' + controller + action + '/' + date;
-        $('#modalTitle').text(isEditing ? "Редактировать исключение" : "Новое исключение");
-        $('#modalBodyContainer').load(url, function () {
-            $('#createModal').modal('show');
-        });
-    });
-
-    $(".btn-calendar-delete").on("click", function (e) {
-        e.stopPropagation();
-        e.preventDefault();
-
-        let $btn = $(this);
-        let $cell = $btn.closest('td');
-        let date = $btn.data('date');
-        let url = '/' + controller + "/Delete/" + date;
-
-        if (confirm(`Вы уверены, что хотите удалить исключение на дату: ${date}?`)) {
-            $.ajax({
-                url: url,
-                type: 'DELETE',
-                success: function (result) {
-                    $cell.fadeOut(400, function () {
-                        window.location.reload();
-                    });
-                },
-                error: function (xhr, status, error) {
-                    let errorMessage = xhr.responseText || error;
-                    alert('Ошибка удаления записи: ' + errorMessage);
-                }
-            });
-        }
-    })
-})
-
-        
+});

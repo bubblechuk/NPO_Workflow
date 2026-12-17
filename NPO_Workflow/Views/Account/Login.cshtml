@@ -15,8 +15,9 @@
             </div>
             <div class="card-body p-4">
                 <p class="text-muted small mb-4">
-                    Введите логин и пароль, выданные администратором системы.
-                    Учётные записи создаются централизованно для каждой производственной роли.
+                    Введите логин и пароль, выданные администратором системы.<br/>
+                    Если вы забыли свои учетные данные или у вас их нет,
+                    свяжитесь с вашим локальным администратором для их получения.
                 </p>
 
                 <form asp-controller="Account" asp-action="Login" method="post" autocomplete="off">
@@ -37,7 +38,7 @@
                         <label asp-for="UserName" class="form-label">Логин <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="bi bi-person"></i></span>
-                            <input asp-for="UserName" class="form-control" placeholder="Например, director" autofocus />
+                            <input asp-for="UserName" class="form-control" placeholder="Например, admin" autofocus />
                         </div>
                         <span asp-validation-for="UserName" class="text-danger small"></span>
                     </div>
@@ -46,7 +47,7 @@
                         <label asp-for="Password" class="form-label">Пароль <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="bi bi-key"></i></span>
-                            <input asp-for="Password" class="form-control" placeholder="Пароль" />
+                            <input type="password" asp-for="Password" class="form-control" placeholder="Пароль" />
                         </div>
                         <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>
